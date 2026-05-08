@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estratégia de Elite: Mestrado na Europa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        'acad-dark': '#1c1f26',
+                        'acad-light': '#fdfbf7',
+                        'acad-accent': '#b45309',
+                        'acad-muted': '#e5e2db'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #1c1f26;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+        }
+        .tab-active {
+            border-bottom: 2px solid #b45309;
+            color: #b45309;
+            font-weight: 600;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #b45309;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .markdown-content h3 { font-weight: bold; font-size: 1.1rem; margin-top: 1rem; margin-bottom: 0.5rem; }
+        .markdown-content p { margin-bottom: 0.75rem; }
+        .markdown-content ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <nav class="bg-acad-dark text-acad-light sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="font-serif text-xl font-bold tracking-wide">🎓 EuroMaster AI Strategy</div>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex space-x-6 text-sm font-medium">
+                    <a href="#comite" class="hover:text-acad-accent transition">O Comitê</a>
+                    <a href="#ailab" class="text-acad-accent font-bold hover:opacity-80 transition">Laboratório IA</a>
+                    <a href="#documentos" class="hover:text-acad-accent transition">Documentos</a>
+                </div>
+                <!-- API Key Input -->
+                <div class="flex items-center bg-gray-800 rounded-full px-3 py-1 border border-gray-700">
+                    <span class="text-[10px] uppercase mr-2 text-gray-400">Gemini Key:</span>
+                    <input type="password" id="api-key" placeholder="••••••••" class="bg-transparent border-none text-xs focus:outline-none w-20 md:w-32 text-acad-light">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="py-16 px-4 text-center border-b border-acad-muted">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-serif font-bold mb-6 leading-tight">Admissão de Elite Mentorada por IA</h1>
+            <p class="text-lg md:text-xl text-gray-700 mb-8 max-w-2xl mx-auto">Combine os bastidores dos comitês europeus com a inteligência do Gemini para auditar seus documentos em tempo real.</p>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <section id="ailab" class="py-16 px-4 bg-acad-muted/30">
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-12 text-center">
+                    <span class="bg-acad-accent text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">Recurso Premium</span>
+                    <h2 class="text-3xl font-serif font-bold text-acad-dark mt-4 mb-2">Laboratório Estratégico de IA</h2>
+                    <p class="text-gray-600">Utilize as ferramentas abaixo para validar sua candidatura com a lógica de um Diretor de Admissões.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Tool 1: SOP Auditor -->
+                    <div class="glass-card p-6 rounded-2xl shadow-sm border border-acad-muted flex flex-col">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-acad-accent/10 p-3 rounded-lg mr-4">✨</div>
+                            <h3 class="text-xl font-bold">Auditor de SOP</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-4">Cole o rascunho da sua Carta de Motivação para análise de "Gap-filling" e tom de maturidade.</p>
+                        <textarea id="sop-input" class="w-full h-48 p-4 rounded-xl border border-gray-200 text-sm focus:ring-1 focus:ring-acad-accent focus:outline-none mb-4" placeholder="Cole seu texto aqui..."></textarea>
+                        <button onclick="runAITool('sop')" id="btn-sop-ai" class="bg-acad-dark text-white py-3 rounded-xl hover:bg-black transition font-semibold">Analisar SOP</button>
+                    </div>
+
+                    <!-- Tool 2: Recommender Packet -->
+                    <div class="glass-card p-6 rounded-2xl shadow-sm border border-acad-muted flex flex-col">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-blue-100 p-3 rounded-lg mr-4 text-blue-600">📝</div>
+                            <h3 class="text-xl font-bold">Gerador de Briefing LOR</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-4">Insira bullet points (ex: "fui monitor na aula X", "fiz projeto Y") para gerar o briefing do professor.</p>
+                        <textarea id="lor-input" class="w-full h-48 p-4 rounded-xl border border-gray-200 text-sm focus:ring-1 focus:ring-acad-accent focus:outline-none mb-4" placeholder="Ex: Professor X, me deu nota 10 em Cálculo, fui monitor dele por 1 ano..."></textarea>
+                        <button onclick="runAITool('lor')" id="btn-lor-ai" class="bg-acad-accent text-white py-3 rounded-xl hover:opacity-90 transition font-semibold">Gerar Briefing para Professor</button>
+                    </div>
+                </div>
+
+                <!-- AI Output Display -->
+                <div id="ai-output-container" class="hidden mt-12 bg-white p-8 rounded-2xl border border-acad-accent shadow-xl">
+                    <div class="flex justify-between items-center mb-6 pb-4 border-b">
+                        <div class="flex items-center">
+                            <div id="ai-status-loader" class="loader hidden"></div>
+                            <h4 id="ai-output-title" class="text-xl font-bold text-acad-dark">Resposta do Mentor AI</h4>
+                        </div>
+                        <button onclick="document.getElementById('ai-output-container').classList.add('hidden')" class="text-gray-400 hover:text-black">✕ Fechar</button>
+                    </div>
+                    <div id="ai-output-content" class="markdown-content text-gray-700 leading-relaxed whitespace-pre-line">
+                        <!-- Content injected here -->
+                    </div>
+                    <div id="ai-sources" class="mt-6 pt-4 border-t border-gray-100 text-[10px] text-gray-400"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="comite" class="py-16 px-4 max-w-6xl mx-auto">
+            <div class="mb-12 text-center">
+                <h2 class="text-3xl font-serif font-bold text-acad-dark mb-4">A Mente do Comitê</h2>
+                <p class="text-gray-600 max-w-3xl mx-auto">Entenda quem lê sua aplicação primeiro e o que procuram nos cruciais primeiros 30 segundos.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-card p-8 rounded-xl border border-acad-muted">
+                    <div class="text-4xl mb-4">⏱️</div>
+                    <h3 class="text-xl font-bold mb-3">A Regra dos 30 Segundos</h3>
+                    <p class="text-sm text-gray-700">Triagem inicial busca clareza e pré-requisitos ECTS. Se a formatação for confusa, a rejeição é imediata.</p>
+                </div>
+                <div class="glass-card p-8 rounded-xl border border-acad-muted">
+                    <div class="text-4xl mb-4">⚖️</div>
+                    <h3 class="text-xl font-bold mb-3">O Peso Híbrido</h3>
+                    <p class="text-sm text-gray-700">Experiência prática e cartas profissionais validam o potencial em Taught Masters (MSc).</p>
+                </div>
+                <div class="glass-card p-8 rounded-xl border border-acad-muted">
+                    <div class="text-4xl mb-4">🌍</div>
+                    <h3 class="text-xl font-bold mb-3">Fit Cultural</h3>
+                    <p class="text-sm text-gray-700">Diversidade intelectual e capacidade de adaptação institucional são critérios decisivos na fase final.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="holistico" class="py-16 px-4 bg-white border-y border-acad-muted">
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-10 text-center">
+                    <h2 class="text-3xl font-serif font-bold text-acad-dark mb-4">Revisão Holística</h2>
+                    <div class="chart-container mt-8">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-acad-dark text-gray-400 py-8 text-center text-xs">
+        <p>© 2025 European Admission Strategy Engine • Ativado por Gemini 3 Flash</p>
+    </footer>
+
+    <script>
+        // Tab switching logic (reused from previous version)
+        function activateTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-btn');
+            contents.forEach(c => c.classList.add('hidden'));
+            buttons.forEach(b => b.classList.remove('tab-active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('tab-active');
+        }
+
+        async function callGemini(userQuery, systemPrompt, toolId) {
+            const apiKey = document.getElementById('api-key').value;
+            const container = document.getElementById('ai-output-container');
+            const contentDiv = document.getElementById('ai-output-content');
+            const loader = document.getElementById('ai-status-loader');
+            const btn = document.getElementById(`btn-${toolId}-ai`);
+
+            if (!apiKey) {
+                alert("Por favor, insira sua Gemini API Key no topo da página.");
+                return;
+            }
+
+            // UI feedback
+            container.classList.remove('hidden');
+            contentDiv.innerHTML = "O Mentor AI está analisando seu perfil...";
+            loader.classList.remove('hidden');
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: { temperature: 0.7 }
+            };
+
+            try {
+                // Implementing exponential backoff for reliability
+                let response;
+                let delay = 1000;
+                for (let i = 0; i < 3; i++) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) break;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+
+                if (!response.ok) throw new Error("Erro na API. Verifique sua chave.");
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Sem resposta.";
+                
+                // Format response nicely
+                contentDiv.innerHTML = text; 
+                
+            } catch (err) {
+                contentDiv.innerHTML = `<span class="text-red-500">Erro: ${err.message}. Tente novamente ou verifique sua conexão.</span>`;
+            } finally {
+                loader.classList.add('hidden');
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+            }
+        }
+
+        function runAITool(type) {
+            const apiKey = document.getElementById('api-key').value;
+            if (!apiKey) {
+                alert("Insira sua API KEY no campo acima para utilizar a IA.");
+                return;
+            }
+
+            if (type === 'sop') {
+                const text = document.getElementById('sop-input').value;
+                if (!text) return alert("Insira o texto da sua SOP.");
+                const system = "Atue como Diretor de Admissões de Oxford. Critique o rascunho de SOP abaixo focado em 'Gap-filling', maturidade acadêmica e fit institucional europeu. Seja direto, crítico e aponte clichês de 'hero's journey' amadores.";
+                callGemini(`Analise este rascunho de SOP: ${text}`, system, 'sop');
+            } 
+            
+            if (type === 'lor') {
+                const text = document.getElementById('lor-input').value;
+                if (!text) return alert("Insira os pontos de memória para a LOR.");
+                const system = "Atue como Consultor Acadêmico. Transforme os pontos de memória abaixo em um PDF formal de 'Recommender Packet' em português. O documento deve ter: Resumo do curso alvo, lista de competências a serem destacadas pelo professor e um parágrafo de exemplo que o professor pode usar na carta oficial.";
+                callGemini(`Gere um Recommender Packet para estes pontos: ${text}`, system, 'lor');
+            }
+        }
+
+        // Radar Chart Initialization
+        window.onload = function() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['GPA', 'Rigor Técnico', 'Impacto Pro', 'Liderança', 'Fit (SOP)'],
+                    datasets: [
+                        {
+                            label: 'Perfil Híbrido (Ideal)',
+                            data: [70, 95, 90, 85, 100],
+                            backgroundColor: 'rgba(180, 83, 9, 0.2)',
+                            borderColor: 'rgba(180, 83, 9, 1)',
+                            pointBackgroundColor: 'rgba(180, 83, 9, 1)'
+                        },
+                        {
+                            label: 'Perfil Genérico',
+                            data: [95, 70, 40, 50, 60],
+                            backgroundColor: 'rgba(28, 31, 38, 0.2)',
+                            borderColor: 'rgba(28, 31, 38, 1)',
+                            pointBackgroundColor: 'rgba(28, 31, 38, 1)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: { grid: { color: 'rgba(0, 0, 0, 0.1)' }, ticks: { display: false } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
